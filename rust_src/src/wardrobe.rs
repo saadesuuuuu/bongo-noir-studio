@@ -10,11 +10,11 @@ pub enum AccessoryCategory {
 impl AccessoryCategory {
     pub fn label(&self) -> &'static str {
         match self {
-            Self::Hat => "Topi & Kepala",
-            Self::Glasses => "Kacamata",
-            Self::Face => "Wajah & Kumis",
-            Self::Neck => "Kalung & Dasi",
-            Self::Props => "Meja & Aura",
+            Self::Hat => "Hats & Headwear",
+            Self::Glasses => "Eyewear",
+            Self::Face => "Face & Whiskers",
+            Self::Neck => "Neckwear",
+            Self::Props => "Desk & Aura",
         }
     }
 }
@@ -32,45 +32,45 @@ pub struct AccessoryMeta {
 
 pub const CATALOG: &[AccessoryMeta] = &[
     // HATS (10)
-    AccessoryMeta { id: "hat_crown", name: "Mahkota Raja", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "hat_witch", name: "Topi Penyihir", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "hat_tophat", name: "Topi Gentleman", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "hat_halo", name: "Halo Malaikat", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "hat_horns", name: "Tanduk Iblis", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "hat_headphones", name: "Headset RGB", category: AccessoryCategory::Hat, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "hat_bow", name: "Pita Merah", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "hat_santa", name: "Topi Santa", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "hat_sprout", name: "Tunas Daun", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "hat_party", name: "Topi Pesta", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "hat_crown", name: "Royal Crown", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "hat_witch", name: "Witch Hat", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "hat_tophat", name: "Gentleman Top Hat", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "hat_halo", name: "Angel Halo", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "hat_horns", name: "Devil Horns", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "hat_headphones", name: "RGB Headphones", category: AccessoryCategory::Hat, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "hat_bow", name: "Crimson Bow", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "hat_santa", name: "Santa Hat", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "hat_sprout", name: "Leaf Sprout", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "hat_party", name: "Party Cone", category: AccessoryCategory::Hat, behind_cat: false, under_paws: false },
 
     // GLASSES (7)
-    AccessoryMeta { id: "glasses_sunglasses", name: "Sunglasses Noir", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "glasses_thuglife", name: "Pixel Thug Life", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "glasses_round", name: "Kacamata Bulat Emas", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "glasses_cyber", name: "Visor Cyberpunk", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "glasses_monocle", name: "Monokel Bangsawan", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "glasses_hearts", name: "Kacamata Hati", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "glasses_eyepatch", name: "Penutup Mata Bajak Laut", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "glasses_sunglasses", name: "Noir Sunglasses", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "glasses_thuglife", name: "Pixel Shades", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "glasses_round", name: "Gold Round Glasses", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "glasses_cyber", name: "Cyberpunk Visor", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "glasses_monocle", name: "Gold Monocle", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "glasses_hearts", name: "Heart Shades", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "glasses_eyepatch", name: "Noir Eyepatch", category: AccessoryCategory::Glasses, behind_cat: false, under_paws: true },
 
     // FACE (5 - Multi-select!)
-    AccessoryMeta { id: "face_whiskers", name: "Kumis Kucing Perak", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "face_blush", name: "Pipi Merona Kawaii", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "face_mustache", name: "Kumis Gentleman", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "face_bandaid", name: "Plester Dahi", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "face_star_eyes", name: "Mata Bintang Cyan", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "face_whiskers", name: "Silver Whiskers", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "face_blush", name: "Rosy Blush", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "face_mustache", name: "Dapper Mustache", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "face_bandaid", name: "Forehead Bandaid", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "face_star_eyes", name: "Cyan Star Eyes", category: AccessoryCategory::Face, behind_cat: false, under_paws: true },
 
     // NECK (4)
-    AccessoryMeta { id: "neck_bell_collar", name: "Kalung Lonceng Emas", category: AccessoryCategory::Neck, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "neck_bowtie", name: "Dasi Kupu-Kupu", category: AccessoryCategory::Neck, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "neck_gold_chain", name: "Kalung Rantai Emas", category: AccessoryCategory::Neck, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "neck_scarf", name: "Syal Musim Dingin", category: AccessoryCategory::Neck, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "neck_bell_collar", name: "Golden Bell Collar", category: AccessoryCategory::Neck, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "neck_bowtie", name: "Velvet Bowtie", category: AccessoryCategory::Neck, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "neck_gold_chain", name: "Gold Chain", category: AccessoryCategory::Neck, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "neck_scarf", name: "Cozy Winter Scarf", category: AccessoryCategory::Neck, behind_cat: false, under_paws: true },
 
     // PROPS & AURA (5 - Multi-select!)
-    AccessoryMeta { id: "prop_coffee", name: "Kopi Hangat di Meja", category: AccessoryCategory::Props, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "prop_bongo_mini", name: "Patung Kucing Emas", category: AccessoryCategory::Props, behind_cat: false, under_paws: true },
-    AccessoryMeta { id: "prop_sparkles", name: "Kilau Bintang Ajaib", category: AccessoryCategory::Props, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "prop_music_notes", name: "Nada Musik Melayang", category: AccessoryCategory::Props, behind_cat: false, under_paws: false },
-    AccessoryMeta { id: "prop_bat_wings", name: "Sayap Kelelawar Noir", category: AccessoryCategory::Props, behind_cat: true, under_paws: true },
+    AccessoryMeta { id: "prop_coffee", name: "Hot Espresso Mug", category: AccessoryCategory::Props, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "prop_bongo_mini", name: "Golden Cat Idol", category: AccessoryCategory::Props, behind_cat: false, under_paws: true },
+    AccessoryMeta { id: "prop_sparkles", name: "Magic Sparkles", category: AccessoryCategory::Props, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "prop_music_notes", name: "Floating Notes", category: AccessoryCategory::Props, behind_cat: false, under_paws: false },
+    AccessoryMeta { id: "prop_bat_wings", name: "Noir Bat Wings", category: AccessoryCategory::Props, behind_cat: true, under_paws: true },
 ];
 
 pub struct OutfitPreset {
@@ -84,7 +84,7 @@ pub struct OutfitPreset {
 
 pub const PRESETS: &[OutfitPreset] = &[
     OutfitPreset {
-        name: "Polos (Kucing Hitam Murni)",
+        name: "Classic Pure Black Cat",
         hat: None,
         glasses: None,
         face: &["face_whiskers"],
@@ -92,7 +92,7 @@ pub const PRESETS: &[OutfitPreset] = &[
         props: &[],
     },
     OutfitPreset {
-        name: "Raja Kucing Noir",
+        name: "Royal Noir King",
         hat: Some("hat_crown"),
         glasses: Some("glasses_sunglasses"),
         face: &["face_whiskers"],
@@ -100,7 +100,7 @@ pub const PRESETS: &[OutfitPreset] = &[
         props: &["prop_bongo_mini", "prop_sparkles"],
     },
     OutfitPreset {
-        name: "Pro Gamer osu!",
+        name: "Pro osu! Streamer",
         hat: Some("hat_headphones"),
         glasses: Some("glasses_cyber"),
         face: &["face_whiskers", "face_star_eyes"],
@@ -108,7 +108,7 @@ pub const PRESETS: &[OutfitPreset] = &[
         props: &["prop_coffee", "prop_music_notes"],
     },
     OutfitPreset {
-        name: "Penyihir Tengah Malam",
+        name: "Midnight Witch",
         hat: Some("hat_witch"),
         glasses: Some("glasses_round"),
         face: &["face_whiskers", "face_blush"],
@@ -116,7 +116,7 @@ pub const PRESETS: &[OutfitPreset] = &[
         props: &["prop_sparkles", "prop_bat_wings"],
     },
     OutfitPreset {
-        name: "Gentleman Mafia",
+        name: "Dapper Gentleman",
         hat: Some("hat_tophat"),
         glasses: Some("glasses_monocle"),
         face: &["face_mustache", "face_whiskers"],
@@ -124,7 +124,7 @@ pub const PRESETS: &[OutfitPreset] = &[
         props: &["prop_coffee"],
     },
     OutfitPreset {
-        name: "Iblis Kecil Kawaii",
+        name: "Kawaii Little Devil",
         hat: Some("hat_horns"),
         glasses: Some("glasses_hearts"),
         face: &["face_blush", "face_bandaid"],
@@ -132,7 +132,7 @@ pub const PRESETS: &[OutfitPreset] = &[
         props: &["prop_bat_wings"],
     },
     OutfitPreset {
-        name: "Kucing Natal Cozy",
+        name: "Cozy Holiday Cat",
         hat: Some("hat_santa"),
         glasses: None,
         face: &["face_blush", "face_whiskers"],

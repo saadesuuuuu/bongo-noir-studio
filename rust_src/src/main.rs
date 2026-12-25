@@ -114,7 +114,7 @@ impl BongoApp {
             listening_bind: None,
             bind_started_at: None,
             status_toast: Some((
-                "Klik kanan pada layar atau tekan Tab untuk membuka Studio Aksesoris".into(),
+                "Right-click anywhere or press Tab to open Wardrobe Studio".into(),
                 Instant::now(),
             )),
             last_topmost_applied: false,
@@ -275,7 +275,7 @@ impl BongoApp {
 
     fn save_cfg(&mut self) {
         if let Err(e) = self.cfg.save(&self.config_path) {
-            self.toast(format!("Gagal menyimpan konfigurasi: {}", e));
+            self.toast(format!("Failed to save config: {}", e));
         }
     }
 
@@ -737,7 +737,7 @@ impl BongoApp {
             self.cfg.wardrobe.neck = p.neck.map(|s| s.to_string());
             self.cfg.wardrobe.props = p.props.iter().map(|s| s.to_string()).collect();
             self.save_cfg();
-            self.toast(format!("Preset diterapkan: {}", p.name));
+            self.toast(format!("Applied preset: {}", p.name));
         }
     }
 
@@ -785,7 +785,7 @@ impl BongoApp {
         }
 
         self.save_cfg();
-        self.toast("Kombinasi aksesoris diacak");
+        self.toast("Randomized accessories");
     }
 
     fn handle_keybind_capture(&mut self) {
@@ -797,7 +797,7 @@ impl BongoApp {
                 if vk == 27 {
                     self.listening_bind = None;
                     self.bind_started_at = None;
-                    self.toast("Perekaman tombol dibatalkan");
+                    self.toast("Keybind capture cancelled");
                     return;
                 }
                 match target.clone() {
@@ -828,7 +828,7 @@ impl BongoApp {
                 self.listening_bind = None;
                 self.bind_started_at = None;
                 self.save_cfg();
-                self.toast(format!("Keybind diperbarui ke [{}]", input::vk_name(vk)));
+                self.toast(format!("Bound to [{}]", input::vk_name(vk)));
             }
         }
     }
@@ -845,9 +845,9 @@ impl BongoApp {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let is_waiting = format!("{:?}", self.listening_bind) == format!("{:?}", Some(&target));
                         let btn_text = if is_waiting {
-                            "Tekan tombol... (Esc)".to_string()
+                            "Press any key... (Esc)".to_string()
                         } else if keys.is_empty() {
-                            "Belum diatur".to_string()
+                            "Unbound".to_string()
                         } else {
                             keys.iter().map(|&k| input::vk_name(k)).collect::<Vec<_>>().join(" / ")
                         };
@@ -893,17 +893,17 @@ impl BongoApp {
                         .inner_margin(egui::Margin::symmetric(8.0, 6.0))
                         .show(ui, |ui| {
                             ui.horizontal(|ui| {
-                                let menu_lbl = if self.show_panel { "Tutup Studio" } else { "Studio Aksesoris" };
+                                let menu_lbl = if self.show_panel { "Close Studio" } else { "Wardrobe Studio" };
                                 let menu_icon = if self.show_panel { VectorIcon::Close } else { VectorIcon::Wardrobe };
                                 if icon_button(ui, menu_icon, menu_lbl, self.show_panel, 28.0)
-                                    .on_hover_text("Buka/tutup panel kostumisasi (Klik Kanan / Tab)")
+                                    .on_hover_text("Open/close customization studio (Right-Click / Tab)")
                                     .clicked()
                                 {
                                     self.show_panel = !self.show_panel;
                                 }
 
-                                if icon_button(ui, VectorIcon::Shuffle, "Acak", false, 28.0)
-                                    .on_hover_text("Acak kombinasi aksesoris")
+                                if icon_button(ui, VectorIcon::Shuffle, "Randomize", false, 28.0)
+                                    .on_hover_text("Randomize equipped accessories")
                                     .clicked()
                                 {
                                     self.randomize_outfit(ctx);
@@ -917,7 +917,7 @@ impl BongoApp {
                                     _ => "osu!",
                                 };
                                 if icon_button(ui, VectorIcon::Controller, mode_lbl, false, 28.0)
-                                    .on_hover_text("Ganti mode permainan secara cepat")
+                                    .on_hover_text("Cycle game mode")
                                     .clicked()
                                 {
                                     match (self.cfg.mode, self.cfg.osu.mouse, self.cfg.mania.is_4k) {
@@ -974,11 +974,11 @@ impl BongoApp {
                     ui.vertical(|ui| {
                         ui.spacing_mut().item_spacing.y = 2.0;
                         ui.label(RichText::new("BONGO NOIR STUDIO").strong().size(13.5).color(tokens::TEXT_PRIMARY));
-                        ui.label(RichText::new("Kostumisasi langsung tanpa edit config").size(11.0).color(tokens::TEXT_MUTED));
+                        ui.label(RichText::new("Live wardrobe & overlay settings").size(11.0).color(tokens::TEXT_MUTED));
                     });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if icon_button(ui, VectorIcon::Close, "", false, 28.0)
-                            .on_hover_text("Tutup panel (Esc / Tab)")
+                            .on_hover_text("Close drawer (Esc / Tab)")
                             .clicked()
                         {
                             self.show_panel = false;
@@ -991,16 +991,16 @@ impl BongoApp {
                 // Segmented Vector Icon Tab Bar
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
-                    if icon_button(ui, VectorIcon::Wardrobe, "Aksesoris", self.active_tab == UiTab::Wardrobe, 30.0).clicked() {
+                    if icon_button(ui, VectorIcon::Wardrobe, "Wardrobe", self.active_tab == UiTab::Wardrobe, 30.0).clicked() {
                         self.active_tab = UiTab::Wardrobe;
                     }
                     if icon_button(ui, VectorIcon::Controller, "Mode", self.active_tab == UiTab::ModeAndDevice, 30.0).clicked() {
                         self.active_tab = UiTab::ModeAndDevice;
                     }
-                    if icon_button(ui, VectorIcon::Keyboard, "Tombol", self.active_tab == UiTab::Keybinds, 30.0).clicked() {
+                    if icon_button(ui, VectorIcon::Keyboard, "Keys", self.active_tab == UiTab::Keybinds, 30.0).clicked() {
                         self.active_tab = UiTab::Keybinds;
                     }
-                    if icon_button(ui, VectorIcon::Sliders, "Layar", self.active_tab == UiTab::StudioDisplay, 30.0).clicked() {
+                    if icon_button(ui, VectorIcon::Sliders, "Display", self.active_tab == UiTab::StudioDisplay, 30.0).clicked() {
                         self.active_tab = UiTab::StudioDisplay;
                     }
                 });
@@ -1096,8 +1096,8 @@ impl BongoApp {
         // Preset Selector + Action Buttons
         ui.horizontal(|ui| {
             egui::ComboBox::from_id_salt("studio_preset_combo")
-                .selected_text("Pilih Preset Outfit...")
-                .width((ui.available_width() - 134.0).max(110.0))
+                .selected_text("Select Outfit Preset...")
+                .width((ui.available_width() - 150.0).max(110.0))
                 .show_ui(ui, |ui| {
                     for (idx, p) in PRESETS.iter().enumerate() {
                         if ui.selectable_label(false, p.name).clicked() {
@@ -1106,11 +1106,11 @@ impl BongoApp {
                     }
                 });
 
-            if icon_button(ui, VectorIcon::Shuffle, "Acak", false, 28.0).clicked() {
+            if icon_button(ui, VectorIcon::Shuffle, "Random", false, 28.0).clicked() {
                 self.randomize_outfit(ctx);
             }
             if icon_button(ui, VectorIcon::Reset, "", false, 28.0)
-                .on_hover_text("Lepas semua aksesoris")
+                .on_hover_text("Unequip all accessories")
                 .clicked()
             {
                 self.cfg.wardrobe.hat = None;
@@ -1119,7 +1119,7 @@ impl BongoApp {
                 self.cfg.wardrobe.neck = None;
                 self.cfg.wardrobe.props.clear();
                 self.save_cfg();
-                self.toast("Semua aksesoris dilepas");
+                self.toast("Cleared all accessories");
             }
         });
 
@@ -1161,8 +1161,8 @@ impl BongoApp {
         });
 
         let hint = match self.active_acc_cat {
-            AccessoryCategory::Face | AccessoryCategory::Props => "Multi-pilih aktif: kombinasikan beberapa item sekaligus",
-            _ => "Pilih satu item dalam kategori ini (klik ulang untuk melepas)",
+            AccessoryCategory::Face | AccessoryCategory::Props => "Multi-select enabled: stack multiple items together",
+            _ => "Single slot: click an item to equip, click again to remove",
         };
         ui.label(RichText::new(hint).size(11.0).color(tokens::TEXT_MUTED));
 
@@ -1195,12 +1195,12 @@ impl BongoApp {
         }
 
         ui.add_space(tokens::SPACE_SM);
-        ui.collapsing(RichText::new("Penyesuaian Posisi & Skala Aksesoris").size(12.0).color(tokens::TEXT_SECONDARY), |ui| {
+        ui.collapsing(RichText::new("Accessory Position & Scale").size(12.0).color(tokens::TEXT_SECONDARY), |ui| {
             let mut changed = false;
             changed |= ui.add(egui::Slider::new(&mut self.cfg.wardrobe.offset_x, -60.0..=60.0).text("Offset X")).changed();
             changed |= ui.add(egui::Slider::new(&mut self.cfg.wardrobe.offset_y, -60.0..=60.0).text("Offset Y")).changed();
-            changed |= ui.add(egui::Slider::new(&mut self.cfg.wardrobe.scale, 0.70..=1.35).text("Skala")).changed();
-            if ui.button("Reset Transformasi").clicked() {
+            changed |= ui.add(egui::Slider::new(&mut self.cfg.wardrobe.scale, 0.70..=1.35).text("Scale")).changed();
+            if ui.button("Reset Transform").clicked() {
                 self.cfg.wardrobe.offset_x = 0.0;
                 self.cfg.wardrobe.offset_y = 0.0;
                 self.cfg.wardrobe.scale = 1.0;
@@ -1214,7 +1214,7 @@ impl BongoApp {
 
     fn ui_mode_tab(&mut self, ui: &mut egui::Ui) {
         let mut changed = false;
-        ui.label(RichText::new("Mode Permainan").strong().size(12.5).color(tokens::TEXT_PRIMARY));
+        ui.label(RichText::new("Game Mode").strong().size(12.5).color(tokens::TEXT_PRIMARY));
         ui.horizontal_wrapped(|ui| {
             changed |= ui.selectable_value(&mut self.cfg.mode, 1, "osu! Standard").changed();
             changed |= ui.selectable_value(&mut self.cfg.mode, 2, "osu!taiko").changed();
@@ -1226,14 +1226,14 @@ impl BongoApp {
 
         match self.cfg.mode {
             1 => {
-                ui.label(RichText::new("Perangkat Input").strong().size(12.5).color(tokens::TEXT_PRIMARY));
+                ui.label(RichText::new("Input Device").strong().size(12.5).color(tokens::TEXT_PRIMARY));
                 ui.horizontal(|ui| {
                     changed |= ui.selectable_value(&mut self.cfg.osu.mouse, false, "Tablet + Stylus").changed();
                     changed |= ui.selectable_value(&mut self.cfg.osu.mouse, true, "Gaming Mouse").changed();
                 });
                 ui.add_space(4.0);
-                changed |= ui.checkbox(&mut self.cfg.decoration.left_handed, "Mode Tangan Kidal (Left-Handed)").changed();
-                changed |= ui.checkbox(&mut self.cfg.osu.toggle_smoke_bool, "Efek Asap Mode Toggle").changed();
+                changed |= ui.checkbox(&mut self.cfg.decoration.left_handed, "Left-Handed Mode").changed();
+                changed |= ui.checkbox(&mut self.cfg.osu.toggle_smoke_bool, "Toggle Smoke Mode").changed();
 
                 let idx = if self.cfg.osu.mouse { 0 } else { 1 };
                 if self.cfg.decoration.offset_x.len() < 2 { self.cfg.decoration.offset_x.resize(2, 0); }
@@ -1241,26 +1241,26 @@ impl BongoApp {
                 if self.cfg.decoration.scalar.len() < 2 { self.cfg.decoration.scalar.resize(2, 1.0); }
 
                 ui.separator();
-                ui.label(RichText::new("Kalibrasi Perangkat").strong().size(12.5).color(tokens::TEXT_PRIMARY));
-                changed |= ui.add(egui::Slider::new(&mut self.cfg.decoration.offset_x[idx], -120..=120).text("Geser X")).changed();
-                changed |= ui.add(egui::Slider::new(&mut self.cfg.decoration.offset_y[idx], -120..=120).text("Geser Y")).changed();
-                changed |= ui.add(egui::Slider::new(&mut self.cfg.decoration.scalar[idx], 0.5..=2.0).text("Skala")).changed();
+                ui.label(RichText::new("Device Calibration").strong().size(12.5).color(tokens::TEXT_PRIMARY));
+                changed |= ui.add(egui::Slider::new(&mut self.cfg.decoration.offset_x[idx], -120..=120).text("Offset X")).changed();
+                changed |= ui.add(egui::Slider::new(&mut self.cfg.decoration.offset_y[idx], -120..=120).text("Offset Y")).changed();
+                changed |= ui.add(egui::Slider::new(&mut self.cfg.decoration.scalar[idx], 0.5..=2.0).text("Scale")).changed();
             }
             4 => {
-                ui.label(RichText::new("Konfigurasi Lajur Mania").strong().size(12.5).color(tokens::TEXT_PRIMARY));
+                ui.label(RichText::new("Mania Key Count").strong().size(12.5).color(tokens::TEXT_PRIMARY));
                 ui.horizontal(|ui| {
-                    changed |= ui.selectable_value(&mut self.cfg.mania.is_4k, true, "4K (4 Lajur)").changed();
-                    changed |= ui.selectable_value(&mut self.cfg.mania.is_4k, false, "7K (7 Lajur)").changed();
+                    changed |= ui.selectable_value(&mut self.cfg.mania.is_4k, true, "4K (4 Lanes)").changed();
+                    changed |= ui.selectable_value(&mut self.cfg.mania.is_4k, false, "7K (7 Lanes)").changed();
                 });
             }
             _ => {
-                ui.label(RichText::new("Gunakan tab Tombol untuk menyesuaikan keybind mode ini.").color(tokens::TEXT_SECONDARY));
+                ui.label(RichText::new("Switch to the Keys tab to configure keybinds for this mode.").color(tokens::TEXT_SECONDARY));
             }
         }
 
         ui.separator();
-        ui.collapsing(RichText::new("Resolusi Area Layar / Tablet").size(12.0).color(tokens::TEXT_SECONDARY), |ui| {
-            changed |= ui.checkbox(&mut self.cfg.resolution.letterboxing, "Aktifkan Letterboxing osu!").changed();
+        ui.collapsing(RichText::new("Tracking Area Resolution").size(12.0).color(tokens::TEXT_SECONDARY), |ui| {
+            changed |= ui.checkbox(&mut self.cfg.resolution.letterboxing, "Enable osu! Letterboxing").changed();
             ui.horizontal(|ui| {
                 changed |= ui.add(egui::DragValue::new(&mut self.cfg.resolution.width).prefix("W: ").range(640..=7680)).changed();
                 changed |= ui.add(egui::DragValue::new(&mut self.cfg.resolution.height).prefix("H: ").range(480..=4320)).changed();
@@ -1274,7 +1274,7 @@ impl BongoApp {
 
     fn ui_keybinds_tab(&mut self, ui: &mut egui::Ui) {
         ui.label(
-            RichText::new("Klik kotak tombol untuk merekam input baru secara langsung.")
+            RichText::new("Click any binding button below, then press a key on your keyboard.")
                 .size(11.5)
                 .color(tokens::TEXT_MUTED),
         );
@@ -1286,27 +1286,27 @@ impl BongoApp {
                 let k2 = self.cfg.osu.key2.clone();
                 let kw = self.cfg.osu.wave.clone();
                 let ks = self.cfg.osu.effective_smoke_keys().to_vec();
-                self.render_keybind_row(ui, "Ketukan Kiri (Key 1)", &k1, KeyBindTarget::OsuKey1);
-                self.render_keybind_row(ui, "Ketukan Kanan (Key 2)", &k2, KeyBindTarget::OsuKey2);
-                self.render_keybind_row(ui, "Lambaian Tangan (Wave)", &kw, KeyBindTarget::OsuWave);
-                self.render_keybind_row(ui, "Efek Asap (Smoke)", &ks, KeyBindTarget::OsuSmoke);
+                self.render_keybind_row(ui, "Left Tap (Key 1)", &k1, KeyBindTarget::OsuKey1);
+                self.render_keybind_row(ui, "Right Tap (Key 2)", &k2, KeyBindTarget::OsuKey2);
+                self.render_keybind_row(ui, "Wave Paw", &kw, KeyBindTarget::OsuWave);
+                self.render_keybind_row(ui, "Smoke Effect", &ks, KeyBindTarget::OsuSmoke);
             }
             2 => {
                 let lr = self.cfg.taiko.left_rim.clone();
                 let lc = self.cfg.taiko.left_centre.clone();
                 let rc = self.cfg.taiko.right_centre.clone();
                 let rr = self.cfg.taiko.right_rim.clone();
-                self.render_keybind_row(ui, "Ka Kiri (Left Rim)", &lr, KeyBindTarget::TaikoLeftRim);
-                self.render_keybind_row(ui, "Don Kiri (Left Centre)", &lc, KeyBindTarget::TaikoLeftCentre);
-                self.render_keybind_row(ui, "Don Kanan (Right Centre)", &rc, KeyBindTarget::TaikoRightCentre);
-                self.render_keybind_row(ui, "Ka Kanan (Right Rim)", &rr, KeyBindTarget::TaikoRightRim);
+                self.render_keybind_row(ui, "Left Ka (Rim)", &lr, KeyBindTarget::TaikoLeftRim);
+                self.render_keybind_row(ui, "Left Don (Centre)", &lc, KeyBindTarget::TaikoLeftCentre);
+                self.render_keybind_row(ui, "Right Don (Centre)", &rc, KeyBindTarget::TaikoRightCentre);
+                self.render_keybind_row(ui, "Right Ka (Rim)", &rr, KeyBindTarget::TaikoRightRim);
             }
             3 => {
                 let cl = self.cfg.catch.left.clone();
                 let cr = self.cfg.catch.right.clone();
                 let cd = self.cfg.catch.dash.clone();
-                self.render_keybind_row(ui, "Gerak Kiri", &cl, KeyBindTarget::CatchLeft);
-                self.render_keybind_row(ui, "Gerak Kanan", &cr, KeyBindTarget::CatchRight);
+                self.render_keybind_row(ui, "Move Left", &cl, KeyBindTarget::CatchLeft);
+                self.render_keybind_row(ui, "Move Right", &cr, KeyBindTarget::CatchRight);
                 self.render_keybind_row(ui, "Dash", &cd, KeyBindTarget::CatchDash);
             }
             4 => {
@@ -1314,13 +1314,13 @@ impl BongoApp {
                     let k4 = self.cfg.mania.key_4k.clone();
                     for i in 0..4 {
                         let k = k4.get(i).copied().unwrap_or(0);
-                        self.render_keybind_row(ui, &format!("Tombol Lajur {}", i + 1), &[k], KeyBindTarget::Mania4K(i));
+                        self.render_keybind_row(ui, &format!("Lane {} Key", i + 1), &[k], KeyBindTarget::Mania4K(i));
                     }
                 } else {
                     let k7 = self.cfg.mania.key_7k.clone();
                     for i in 0..7 {
                         let k = k7.get(i).copied().unwrap_or(0);
-                        self.render_keybind_row(ui, &format!("Tombol Lajur {}", i + 1), &[k], KeyBindTarget::Mania7K(i));
+                        self.render_keybind_row(ui, &format!("Lane {} Key", i + 1), &[k], KeyBindTarget::Mania7K(i));
                     }
                 }
             }
@@ -1331,18 +1331,18 @@ impl BongoApp {
     fn ui_display_tab(&mut self, ctx: &egui::Context, ui: &mut egui::Ui) {
         let mut changed = false;
 
-        if ui.checkbox(&mut self.cfg.wardrobe.always_on_top, "Selalu di Atas Jendela Lain (Always on Top)").changed() {
+        if ui.checkbox(&mut self.cfg.wardrobe.always_on_top, "Always on Top").changed() {
             changed = true;
             self.apply_topmost(ctx);
         }
 
         ui.separator();
-        ui.label(RichText::new("Latar Belakang OBS / Chroma Key").strong().size(12.5).color(tokens::TEXT_PRIMARY));
+        ui.label(RichText::new("OBS / Streamer Chroma Background").strong().size(12.5).color(tokens::TEXT_PRIMARY));
         ui.horizontal_wrapped(|ui| {
-            changed |= ui.selectable_value(&mut self.cfg.wardrobe.chroma_mode, 0, "Studio Gelap").changed();
-            changed |= ui.selectable_value(&mut self.cfg.wardrobe.chroma_mode, 1, "Hitam Murni").changed();
-            changed |= ui.selectable_value(&mut self.cfg.wardrobe.chroma_mode, 2, "Chroma Hijau").changed();
-            changed |= ui.selectable_value(&mut self.cfg.wardrobe.chroma_mode, 3, "Chroma Magenta").changed();
+            changed |= ui.selectable_value(&mut self.cfg.wardrobe.chroma_mode, 0, "Dark Studio").changed();
+            changed |= ui.selectable_value(&mut self.cfg.wardrobe.chroma_mode, 1, "Pure Black").changed();
+            changed |= ui.selectable_value(&mut self.cfg.wardrobe.chroma_mode, 2, "Green Screen").changed();
+            changed |= ui.selectable_value(&mut self.cfg.wardrobe.chroma_mode, 3, "Magenta Key").changed();
         });
 
         if self.cfg.wardrobe.chroma_mode == 0 {
@@ -1351,7 +1351,7 @@ impl BongoApp {
             }
             let mut bg_arr = [self.cfg.decoration.rgb[0], self.cfg.decoration.rgb[1], self.cfg.decoration.rgb[2]];
             ui.horizontal(|ui| {
-                ui.label("Warna Latar:");
+                ui.label("Background Color:");
                 if ui.color_edit_button_srgb(&mut bg_arr).changed() {
                     self.cfg.decoration.rgb = bg_arr.to_vec();
                     changed = true;
@@ -1360,18 +1360,18 @@ impl BongoApp {
         }
 
         ui.separator();
-        ui.label(RichText::new("Warna Lengan Prosedural (osu!)").strong().size(12.5).color(tokens::TEXT_PRIMARY));
+        ui.label(RichText::new("Procedural Arm Colors (osu!)").strong().size(12.5).color(tokens::TEXT_PRIMARY));
         if self.cfg.osu.paw.len() < 3 { self.cfg.osu.paw = vec![5, 5, 7]; }
         if self.cfg.osu.paw_edge.len() < 3 { self.cfg.osu.paw_edge = vec![228, 230, 238]; }
         let mut paw_rgb = [self.cfg.osu.paw[0], self.cfg.osu.paw[1], self.cfg.osu.paw[2]];
         let mut edge_rgb = [self.cfg.osu.paw_edge[0], self.cfg.osu.paw_edge[1], self.cfg.osu.paw_edge[2]];
         ui.horizontal(|ui| {
-            ui.label("Isi Lengan:");
+            ui.label("Arm Fill:");
             if ui.color_edit_button_srgb(&mut paw_rgb).changed() {
                 self.cfg.osu.paw = paw_rgb.to_vec();
                 changed = true;
             }
-            ui.label("Garis Tepi:");
+            ui.label("Outline:");
             if ui.color_edit_button_srgb(&mut edge_rgb).changed() {
                 self.cfg.osu.paw_edge = edge_rgb.to_vec();
                 changed = true;
@@ -1379,7 +1379,7 @@ impl BongoApp {
         });
 
         ui.add_space(4.0);
-        if icon_button(ui, VectorIcon::Reset, "Kembalikan Warna Default Hitam Pekat", false, 28.0).clicked() {
+        if icon_button(ui, VectorIcon::Reset, "Reset Pitch-Black Defaults", false, 28.0).clicked() {
             self.cfg.decoration.rgb = tokens::BG_SCENIC.to_vec();
             self.cfg.osu.paw = vec![5, 5, 7];
             self.cfg.osu.paw_edge = vec![228, 230, 238];
@@ -1438,7 +1438,7 @@ impl eframe::App for BongoApp {
         if reload_all {
             self.cfg = BongoConfig::load_or_create(&self.config_path);
             self.preload_all_textures(ctx);
-            self.toast("Konfigurasi & aset HD dimuat ulang");
+            self.toast("Reloaded config & HD textures");
         }
 
         let bg_col = self.background_color();
