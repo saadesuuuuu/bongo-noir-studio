@@ -100,6 +100,17 @@ pub fn vk_name(vk: i32) -> String {
     }
 }
 
+pub fn get_raw_cursor_pos() -> (i32, i32) {
+    unsafe {
+        let mut pt = POINT { x: 0, y: 0 };
+        if GetCursorPos(&mut pt) != 0 {
+            (pt.x, pt.y)
+        } else {
+            (0, 0)
+        }
+    }
+}
+
 pub fn get_desktop_resolution() -> (f64, f64) {
     unsafe {
         let mut rect = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
