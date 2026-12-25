@@ -1,0 +1,127 @@
+{
+  "mode": 1,
+  "resolution": {
+    "letterboxing": false,
+    "width": 1920,
+    "height": 1080,
+    "horizontalPosition": 0,
+    "verticalPosition": 0
+  },
+  "decoration": {
+    "leftHanded": false,
+    "rgb": [
+      14,
+      15,
+      22
+    ],
+    "offsetX": [
+      0,
+      11
+    ],
+    "offsetY": [
+      0,
+      -65
+    ],
+    "scalar": [
+      1.0,
+      1.0
+    ]
+  },
+  "osu": {
+    "mouse": false,
+    "toggleSmoke": false,
+    "paw": [
+      20,
+      20,
+      27
+    ],
+    "pawEdge": [
+      234,
+      234,
+      244
+    ],
+    "key1": [
+      65
+    ],
+    "key2": [
+      68
+    ],
+    "smoke": [
+      67
+    ],
+    "togglesmoke": [
+      67
+    ],
+    "wave": [
+      86
+    ]
+  },
+  "taiko": {
+    "leftCentre": [
+      88
+    ],
+    "rightCentre": [
+      67
+    ],
+    "leftRim": [
+      90
+    ],
+    "rightRim": [
+      86
+    ]
+  },
+  "catch": {
+    "left": [
+      37
+    ],
+    "right": [
+      39
+    ],
+    "dash": [
+      16
+    ]
+  },
+  "mania": {
+    "4K": false,
+    "key4K": [
+      68,
+      70,
+      74,
+      75
+    ],
+    "key7K": [
+      83,
+      68,
+      70,
+      32,
+      74,
+      75,
+      76
+    ]
+  },
+  "mousePaw": {
+    "pawStartingPoint": [
+      211.0,
+      159.0
+    ],
+    "pawEndingPoint": [
+      258.0,
+      228.0
+    ]
+  },
+  "wardrobe": {
+    "hat": null,
+    "glasses": "glasses_sunglasses",
+    "face": [
+      "face_mustache"
+    ],
+    "neck": null,
+    "props": [],
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "scale": 1.0,
+    "always_on_top": false,
+    "chroma_mode": 0
+  },
+  "noir_migrated": true
+}

@@ -1,0 +1,7 @@
+# Rust build artifacts
+rust_src/target/
+
+# Local backups & compiled Windows executables
+bongo_cpp_original.exe
+bongo.exe
+img_original_backup/
