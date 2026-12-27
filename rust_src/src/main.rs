@@ -67,6 +67,7 @@ struct BongoApp {
     cfg: BongoConfig,
     sprites: HashMap<String, LoadedSprite>,
     thumbs: HashMap<String, LoadedSprite>,
+    custom_files: Vec<String>,
     loaded_mode_key: Option<(u8, bool, bool)>,
     catalog_thumbs_loaded: bool,
     watcher_mode: Arc<AtomicU8>,
@@ -117,6 +118,7 @@ impl BongoApp {
             cfg,
             sprites: HashMap::new(),
             thumbs: HashMap::new(),
+            custom_files: Vec::new(),
             loaded_mode_key: None,
             catalog_thumbs_loaded: false,
             watcher_mode,
@@ -135,7 +137,7 @@ impl BongoApp {
             catch_right_down: false,
             show_panel: false,
             active_tab: UiTab::Wardrobe,
-            active_acc_cat: AccessoryCategory::Hat,
+            active_acc_cat: AccessoryCategory::Custom,
             listening_bind: None,
             bind_started_at: None,
             status_toast: Some((
@@ -145,6 +147,7 @@ impl BongoApp {
             last_topmost_applied: false,
             preset_counter: 0,
         };
+        app.scan_custom_accessories();
         app.sync_active_textures(&cc.egui_ctx);
         app
     }
@@ -173,6 +176,86 @@ impl BongoApp {
         style.spacing.button_padding = Vec2::new(10.0, 6.0);
         style.visuals = visuals;
         ctx.set_style(style);
+    }
+
+    fn scan_custom_accessories(&mut self) {
+        self.custom_files.clear();
+        let dir = self.base_dir.join("img/accessories/custom");
+        if let Ok(entries) = std::fs::read_dir(&dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("png")).unwrap_or(false) {
+                    if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+                        self.custom_files.push(name.to_string());
+                    }
+                }
+            }
+        }
+        self.custom_files.sort();
+    }
+
+    fn default_custom_state(filename: &str) -> config::CustomAccessoryState {
+        let low = filename.to_ascii_lowercase();
+        if low.contains("halo") {
+            config::CustomAccessoryState { enabled: false, x: 386.0, y: 28.0, scale: 0.68, rotation_deg: 17.0 }
+        } else if low.contains("sunglasses") || low.contains("shades") || low.contains("glasses") {
+            config::CustomAccessoryState { enabled: false, x: 300.0, y: 150.0, scale: 0.72, rotation_deg: 17.1 }
+        } else if low.contains("bowtie") || low.contains("collar") || low.contains("scarf") {
+            config::CustomAccessoryState { enabled: false, x: 300.0, y: 192.0, scale: 0.52, rotation_deg: 10.1 }
+        } else if low.contains("moon") {
+            config::CustomAccessoryState { enabled: false, x: 182.0, y: 62.0, scale: 0.45, rotation_deg: -8.0 }
+        } else if low.contains("crown") || low.contains("tophat") || low.contains("witch") || low.contains("beret") {
+            config::CustomAccessoryState { enabled: false, x: 382.0, y: 54.0, scale: 0.72, rotation_deg: 17.1 }
+        } else if low.contains("bow") || low.contains("ribbon") {
+            config::CustomAccessoryState { enabled: false, x: 318.0, y: 50.0, scale: 0.50, rotation_deg: 12.0 }
+        } else {
+            config::CustomAccessoryState::default()
+        }
+    }
+
+    fn pretty_custom_name(filename: &str) -> String {
+        let stem = filename.strip_suffix(".png").or_else(|| filename.strip_suffix(".PNG")).unwrap_or(filename);
+        stem.split(|c| c == '-' || c == '_')
+            .filter(|p| !p.is_empty())
+            .map(|p| {
+                let mut ch = p.chars();
+                match ch.next() {
+                    Some(first) => format!("{}{}", first.to_ascii_uppercase(), ch.as_str()),
+                    None => String::new(),
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+
+    fn draw_custom_sprite_rotated(
+        &self,
+        painter: &egui::Painter,
+        origin: Pos2,
+        scale: f32,
+        rel: &str,
+        state: &config::CustomAccessoryState,
+    ) {
+        if let Some(sp) = self.sprites.get(rel) {
+            let center = Self::to_screen(origin, scale, state.x, state.y);
+            let half_w = sp.logical_size.x * state.scale * scale * 0.5;
+            let half_h = sp.logical_size.y * state.scale * scale * 0.5;
+            let rad = state.rotation_deg.to_radians();
+            let (sin_a, cos_a) = rad.sin_cos();
+
+            let rot = |dx: f32, dy: f32| -> Pos2 {
+                Pos2::new(center.x + dx * cos_a - dy * sin_a, center.y + dx * sin_a + dy * cos_a)
+            };
+
+            let mut mesh = Mesh::with_texture(sp.tex.id());
+            mesh.vertices.push(egui::epaint::Vertex { pos: rot(-half_w, -half_h), uv: Pos2::new(0.0, 0.0), color: Color32::WHITE });
+            mesh.vertices.push(egui::epaint::Vertex { pos: rot(half_w, -half_h), uv: Pos2::new(1.0, 0.0), color: Color32::WHITE });
+            mesh.vertices.push(egui::epaint::Vertex { pos: rot(half_w, half_h), uv: Pos2::new(1.0, 1.0), color: Color32::WHITE });
+            mesh.vertices.push(egui::epaint::Vertex { pos: rot(-half_w, half_h), uv: Pos2::new(0.0, 1.0), color: Color32::WHITE });
+            mesh.add_triangle(0, 1, 2);
+            mesh.add_triangle(0, 2, 3);
+            painter.add(Shape::mesh(mesh));
+        }
     }
 
     /// Lazy, mode-scoped texture manager: loads ONLY the active game mode's sprites
@@ -271,9 +354,11 @@ impl BongoApp {
             }
         }
 
-        // Always ensure equipped accessories are loaded at full 2x HD, and evict unequipped full-res ones!
+        // Always ensure equipped accessories are loaded at full res, and evict unequipped full-res ones!
         self.sprites.retain(|k, _| {
-            if let Some(stem) = k.strip_prefix("img/accessories/").and_then(|s| s.strip_suffix(".png")) {
+            if let Some(fname) = k.strip_prefix("img/accessories/custom/") {
+                self.cfg.wardrobe.custom_items.get(fname).map(|s| s.enabled).unwrap_or(false)
+            } else if let Some(stem) = k.strip_prefix("img/accessories/").and_then(|s| s.strip_suffix(".png")) {
                 self.cfg.wardrobe.hat.as_deref() == Some(stem)
                     || self.cfg.wardrobe.glasses.as_deref() == Some(stem)
                     || self.cfg.wardrobe.neck.as_deref() == Some(stem)
@@ -289,11 +374,25 @@ impl BongoApp {
                 self.ensure_sprite_loaded(ctx, &rel, false);
             }
         }
+        let enabled_custom: Vec<String> = self
+            .custom_files
+            .iter()
+            .filter(|f| self.cfg.wardrobe.custom_items.get(*f).map(|s| s.enabled).unwrap_or(false))
+            .cloned()
+            .collect();
+        for fname in enabled_custom {
+            let rel = format!("img/accessories/custom/{}", fname);
+            self.ensure_sprite_loaded(ctx, &rel, false);
+        }
 
         // Load tiny 96px thumbnails (~36 KB each) ONLY when Wardrobe drawer is opened
         if self.show_panel && !self.catalog_thumbs_loaded {
             for acc in CATALOG {
                 let rel = format!("img/accessories/{}.png", acc.id);
+                self.ensure_sprite_loaded(ctx, &rel, true);
+            }
+            for fname in self.custom_files.clone() {
+                let rel = format!("img/accessories/custom/{}", fname);
                 self.ensure_sprite_loaded(ctx, &rel, true);
             }
             self.catalog_thumbs_loaded = true;
@@ -305,6 +404,7 @@ impl BongoApp {
         self.thumbs.clear();
         self.loaded_mode_key = None;
         self.catalog_thumbs_loaded = false;
+        self.scan_custom_accessories();
         self.sync_active_textures(ctx);
     }
 
@@ -471,6 +571,7 @@ impl BongoApp {
                     w.props.insert(id.to_string());
                 }
             }
+            AccessoryCategory::Custom => {}
         }
         self.save_cfg();
     }
@@ -505,6 +606,18 @@ impl BongoApp {
                     self.draw_sprite(painter, origin, scale, &rel, [0.0, 0.0], 1.0);
                 } else {
                     self.draw_sprite(painter, origin, scale, &rel, [draw_x, draw_y], acc_scale);
+                }
+            }
+        }
+
+        // Render auto-scanned custom community PNGs on the top overlay pass
+        if !behind_cat_filter && under_paws_filter == Some(false) {
+            for fname in &self.custom_files {
+                if let Some(state) = self.cfg.wardrobe.custom_items.get(fname) {
+                    if state.enabled {
+                        let rel = format!("img/accessories/custom/{}", fname);
+                        self.draw_custom_sprite_rotated(painter, origin, scale, &rel, state);
+                    }
                 }
             }
         }
@@ -1251,16 +1364,24 @@ impl BongoApp {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
             for cat in [
+                AccessoryCategory::Custom,
                 AccessoryCategory::Hat,
                 AccessoryCategory::Glasses,
                 AccessoryCategory::Face,
                 AccessoryCategory::Neck,
                 AccessoryCategory::Props,
             ] {
-                let count = CATALOG
-                    .iter()
-                    .filter(|a| a.category == cat && self.is_accessory_equipped(a.id))
-                    .count();
+                let count = if cat == AccessoryCategory::Custom {
+                    self.custom_files
+                        .iter()
+                        .filter(|f| self.cfg.wardrobe.custom_items.get(*f).map(|s| s.enabled).unwrap_or(false))
+                        .count()
+                } else {
+                    CATALOG
+                        .iter()
+                        .filter(|a| a.category == cat && self.is_accessory_equipped(a.id))
+                        .count()
+                };
                 let title = if count > 0 {
                     format!("{} ({})", cat.label(), count)
                 } else {
@@ -1281,6 +1402,84 @@ impl BongoApp {
                 }
             }
         });
+
+        if self.active_acc_cat == AccessoryCategory::Custom {
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new("Drop any .png into img/accessories/custom/")
+                        .size(11.0)
+                        .color(tokens::TEXT_MUTED),
+                );
+                if ui.small_button("Rescan").clicked() {
+                    self.force_reload_textures(ctx);
+                    self.toast(format!("Found {} custom PNGs", self.custom_files.len()));
+                }
+            });
+
+            if self.custom_files.is_empty() {
+                ui.label(
+                    RichText::new("No custom PNG files found yet.")
+                        .size(12.0)
+                        .color(tokens::TEXT_SECONDARY),
+                );
+            } else {
+                let mut changed = false;
+                let files = self.custom_files.clone();
+                for fname in files {
+                    let state = self
+                        .cfg
+                        .wardrobe
+                        .custom_items
+                        .entry(fname.clone())
+                        .or_insert_with(|| Self::default_custom_state(&fname));
+                    let rel = format!("img/accessories/custom/{}", fname);
+                    let pretty = Self::pretty_custom_name(&fname);
+
+                    egui::Frame::none()
+                        .fill(if state.enabled { tokens::SURFACE_CARD_ACTIVE } else { tokens::SURFACE_CARD })
+                        .stroke(Stroke::new(
+                            1.0_f32,
+                            if state.enabled { tokens::BORDER_ACCENT } else { tokens::BORDER_SUBTLE },
+                        ))
+                        .rounding(Rounding::same(tokens::RADIUS_MD))
+                        .inner_margin(egui::Margin::symmetric(8.0, 6.0))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                let (tr, _) = ui.allocate_exact_size(Vec2::splat(30.0), egui::Sense::hover());
+                                ui.painter().rect_filled(tr, Rounding::same(tokens::RADIUS_SM), tokens::SURFACE_PREVIEW);
+                                if let Some(sp) = self.thumbs.get(&rel).or_else(|| self.sprites.get(&rel)) {
+                                    let inner = tr.shrink(2.5);
+                                    let fit = if sp.aspect >= 1.0 {
+                                        Vec2::new(inner.width(), inner.height() / sp.aspect.max(0.2))
+                                    } else {
+                                        Vec2::new(inner.width() * sp.aspect.max(0.2), inner.height())
+                                    };
+                                    ui.painter().image(
+                                        sp.tex.id(),
+                                        Rect::from_center_size(inner.center(), fit),
+                                        Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
+                                        Color32::WHITE,
+                                    );
+                                }
+                                if ui.checkbox(&mut state.enabled, RichText::new(&pretty).size(12.0).color(tokens::TEXT_PRIMARY)).changed() {
+                                    changed = true;
+                                }
+                            });
+                            if state.enabled {
+                                ui.add_space(4.0);
+                                changed |= ui.add(egui::Slider::new(&mut state.x, 40.0..=570.0).text("X")).changed();
+                                changed |= ui.add(egui::Slider::new(&mut state.y, 0.0..=320.0).text("Y")).changed();
+                                changed |= ui.add(egui::Slider::new(&mut state.scale, 0.15..=2.0).text("Scale")).changed();
+                                changed |= ui.add(egui::Slider::new(&mut state.rotation_deg, -90.0..=90.0).text("Rotate")).changed();
+                            }
+                        });
+                }
+                if changed {
+                    self.save_cfg();
+                }
+            }
+            return;
+        }
 
         let hint = match self.active_acc_cat {
             AccessoryCategory::Face | AccessoryCategory::Props => "Multi-select enabled: stack multiple items together",

@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
@@ -215,6 +215,36 @@ impl Default for MousePawConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CustomAccessoryState {
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default = "default_custom_x")]
+    pub x: f32,
+    #[serde(default = "default_custom_y")]
+    pub y: f32,
+    #[serde(default = "default_custom_scale")]
+    pub scale: f32,
+    #[serde(default)]
+    pub rotation_deg: f32,
+}
+
+fn default_custom_x() -> f32 { 382.0 }
+fn default_custom_y() -> f32 { 62.0 }
+fn default_custom_scale() -> f32 { 0.72 }
+
+impl Default for CustomAccessoryState {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            x: default_custom_x(),
+            y: default_custom_y(),
+            scale: default_custom_scale(),
+            rotation_deg: 17.0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WardrobeConfig {
     /// Single active hat ID (or None)
     #[serde(default)]
@@ -244,6 +274,9 @@ pub struct WardrobeConfig {
     /// Chroma key / Streamer background preset
     #[serde(default)]
     pub chroma_mode: u8, // 0 = Noir Dark, 1 = Pure Black, 2 = Chroma Green, 3 = Chroma Magenta
+    /// Auto-scanned custom PNG overlays from img/accessories/custom/
+    #[serde(default)]
+    pub custom_items: BTreeMap<String, CustomAccessoryState>,
 }
 
 fn default_face_items() -> BTreeSet<String> {
@@ -266,6 +299,7 @@ impl Default for WardrobeConfig {
             scale: 1.0,
             always_on_top: false,
             chroma_mode: 0,
+            custom_items: BTreeMap::new(),
         }
     }
 }

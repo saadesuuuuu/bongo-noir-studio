@@ -5,6 +5,7 @@ pub enum AccessoryCategory {
     Face,
     Neck,
     Props,
+    Custom,
 }
 
 impl AccessoryCategory {
@@ -15,6 +16,7 @@ impl AccessoryCategory {
             Self::Face => "Face & Whiskers",
             Self::Neck => "Neckwear",
             Self::Props => "Desk & Aura",
+            Self::Custom => "Custom PNGs",
         }
     }
 }

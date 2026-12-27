@@ -1,5 +1,5 @@
 {
-  "mode": 1,
+  "mode": 4,
   "resolution": {
     "letterboxing": false,
     "width": 1920,
@@ -28,17 +28,17 @@
     ]
   },
   "osu": {
-    "mouse": false,
-    "toggleSmoke": false,
+    "mouse": true,
+    "toggleSmoke": true,
     "paw": [
       5,
       5,
       7
     ],
     "pawEdge": [
-      255,
-      255,
-      255
+      228,
+      230,
+      238
     ],
     "key1": [
       65
@@ -82,12 +82,12 @@
     ]
   },
   "mania": {
-    "4K": false,
+    "4K": true,
     "key4K": [
-      68,
-      70,
-      74,
-      75
+      9,
+      81,
+      221,
+      220
     ],
     "key7K": [
       83,
@@ -111,12 +111,16 @@
   },
   "wardrobe": {
     "hat": null,
-    "glasses": "glasses_sunglasses",
+    "glasses": "glasses_thuglife",
     "face": [
-      "face_mustache"
+      "face_bandaid",
+      "face_mustache",
+      "face_whiskers"
     ],
-    "neck": null,
-    "props": [],
+    "neck": "neck_scarf",
+    "props": [
+      "prop_coffee"
+    ],
     "offset_x": -0.01,
     "offset_y": 0.0,
     "scale": 0.94,
