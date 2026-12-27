@@ -18,12 +18,13 @@ use std::time::{Duration, Instant};
 use ui_theme::{icon_button, paint_icon, tokens, VectorIcon};
 use wardrobe::{AccessoryCategory, CATALOG, PRESETS};
 
-/// Logical coordinate system remains 612x354 while textures are 2x Super-Resolution (1224x708)
+/// Logical coordinate system remains 612x354 while textures are 4x Super-Resolution 2K (2448x1416)
 const LOGICAL_W: f32 = 612.0;
 const LOGICAL_H: f32 = 354.0;
 const DEFAULT_WIN_W: f32 = 820.0;
 const DEFAULT_WIN_H: f32 = 474.0;
-const ASSET_SCALE: f32 = 2.0; // 1224x708 assets mapped onto 612x354 logical stage for 2x Retina sharpness
+const ASSET_SCALE_4X: f32 = 4.0; // 2448x1416 (2K) mapped onto 612x354 logical stage
+const ASSET_SCALE_2X: f32 = 2.0; // 1224x708 fallback
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum UiTab {
@@ -320,11 +321,14 @@ impl BongoApp {
             return;
         }
 
-        let scale_div = if w >= 900
-            || (rel == "img/osu/mouse.png" && w > 150)
-            || (rel == "img/osu/tablet.png" && w > 180)
-        {
-            ASSET_SCALE
+        let scale_div = if rel == "img/osu/mouse.png" {
+            if w > 300 { ASSET_SCALE_4X } else if w > 150 { ASSET_SCALE_2X } else { 1.0 }
+        } else if rel == "img/osu/tablet.png" {
+            if w > 360 { ASSET_SCALE_4X } else if w > 180 { ASSET_SCALE_2X } else { 1.0 }
+        } else if w >= 1800 {
+            ASSET_SCALE_4X
+        } else if w >= 900 {
+            ASSET_SCALE_2X
         } else {
             1.0
         };

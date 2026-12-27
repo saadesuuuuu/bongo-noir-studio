@@ -15,18 +15,18 @@ using System.Drawing.Imaging;
 
 public static class AccessoryGenerator {
     static Bitmap NewCanvas() {
-        Bitmap bmp = new Bitmap(1224, 708, PixelFormat.Format32bppArgb);
+        Bitmap bmp = new Bitmap(2448, 1416, PixelFormat.Format32bppArgb);
         bmp.SetResolution(96, 96);
         return bmp;
     }
 
     static Graphics InitG(Bitmap bmp) {
         Graphics g = Graphics.FromImage(bmp);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.SmoothingMode = SmoothingMode.HighQuality;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         g.CompositingQuality = CompositingQuality.HighQuality;
         g.Clear(Color.Transparent);
-        g.ScaleTransform(2.0f, 2.0f);
+        g.ScaleTransform(4.0f, 4.0f);
         return g;
     }
 
