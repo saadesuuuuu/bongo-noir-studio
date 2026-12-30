@@ -1,6 +1,6 @@
 [package]
 name = "bongo_noir"
-version = "2.4.0"
+version = "2.4.1"
 edition = "2021"
 description = "Bongo Noir Studio - Ultra-Lightweight Rust Edition"
 

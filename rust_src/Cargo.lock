@@ -124,7 +124,7 @@ dependencies = [
 
 [[package]]
 name = "bongo_noir"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "eframe",
  "egui",

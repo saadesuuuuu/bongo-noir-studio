@@ -556,9 +556,10 @@ impl BongoApp {
 
     fn draw_purple_cat_head(&self, painter: &egui::Painter, origin: Pos2, scale: f32) {
         if let Some(sp) = self.sprites.get("img/characters/purple_cat/head.png") {
-            // Positioned behind the white desk line with natural tilt so both eyes & halo sit cleanly beside the raised paw!
-            let center = Self::to_screen(origin, scale, 310.0, 128.0);
-            let target_w = 272.0 * scale;
+            // Tuned so entire halo + ears stay inside the top margin, both eyes stay clear of the raised paw,
+            // and both shoulders anchor seamlessly onto the left dynamic arm and right keyboard paw!
+            let center = Self::to_screen(origin, scale, 314.0, 134.0);
+            let target_w = 278.0 * scale;
             let target_h = target_w / sp.aspect.max(0.2);
             let half_w = target_w * 0.5;
             let half_h = target_h * 0.5;
@@ -592,10 +593,22 @@ impl BongoApp {
         if self.cfg.wardrobe.character == 1 && Self::is_bg_sprite(rel) {
             self.draw_purple_cat_head(painter, origin, scale);
         }
+        // Subtle character-specific paw nudge so Purple Halo Cat's paws seat cleanly onto the desk & shoulders
+        let adj_pos = if self.cfg.wardrobe.character == 1 {
+            match rel {
+                "img/osu/up.png" | "img/osu/wave.png" | "img/taiko/leftup.png" | "img/catch/up.png" | "img/mania/leftup.png" => {
+                    [pos[0] + 6.0, pos[1] + 12.0]
+                }
+                "img/osu/left.png" | "img/osu/right.png" => [pos[0] - 4.0, pos[1] + 10.0],
+                _ => pos,
+            }
+        } else {
+            pos
+        };
         let resolved = self.resolve_skin_sprite(rel);
         if let Some(sp) = self.sprites.get(&resolved) {
-            let eff_x = pos[0] + sp.logical_offset.x * sprite_scale;
-            let eff_y = pos[1] + sp.logical_offset.y * sprite_scale;
+            let eff_x = adj_pos[0] + sp.logical_offset.x * sprite_scale;
+            let eff_y = adj_pos[1] + sp.logical_offset.y * sprite_scale;
             let min = Self::to_screen(origin, scale, eff_x, eff_y);
             let size = sp.logical_size * (scale * sprite_scale);
             let rect = Rect::from_min_size(min, size);
@@ -706,8 +719,15 @@ impl BongoApp {
         let dev_scalar = self.cfg.decoration.scalar.get(idx).copied().unwrap_or(1.0);
 
         let (x, y) = input::get_osu_xy(&self.cfg);
-        let p_start = self.cfg.mouse_paw.paw_starting_point;
-        let p_end = self.cfg.mouse_paw.paw_ending_point;
+        let (p_start, p_end) = if self.cfg.wardrobe.character == 1 {
+            // Attach dynamic arm directly onto Purple Halo Cat's left cheek/shoulder edge!
+            ([242.0, 206.0], [290.0, 250.0])
+        } else {
+            (
+                self.cfg.mouse_paw.paw_starting_point,
+                self.cfg.mouse_paw.paw_ending_point,
+            )
+        };
         let (pts, dev_pos) = input::compute_osu_paw_curve(
             p_start[0], p_start[1], p_end[0], p_end[1], x, y, off_x, off_y,
         );
