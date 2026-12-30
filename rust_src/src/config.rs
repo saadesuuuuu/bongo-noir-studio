@@ -274,6 +274,9 @@ pub struct WardrobeConfig {
     /// Chroma key / Streamer background preset
     #[serde(default)]
     pub chroma_mode: u8, // 0 = Noir Dark, 1 = Pure Black, 2 = Chroma Green, 3 = Chroma Magenta
+    /// Active character skin: 0 = Noir Black Cat, 1 = Purple Halo Cat
+    #[serde(default)]
+    pub character: u8,
     /// Auto-scanned custom PNG overlays from img/accessories/custom/
     #[serde(default)]
     pub custom_items: BTreeMap<String, CustomAccessoryState>,
@@ -299,6 +302,7 @@ impl Default for WardrobeConfig {
             scale: 1.0,
             always_on_top: false,
             chroma_mode: 0,
+            character: 0,
             custom_items: BTreeMap::new(),
         }
     }

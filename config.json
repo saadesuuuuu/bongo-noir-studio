@@ -1,5 +1,5 @@
 {
-  "mode": 4,
+  "mode": 1,
   "resolution": {
     "letterboxing": false,
     "width": 1920,
@@ -28,7 +28,7 @@
     ]
   },
   "osu": {
-    "mouse": true,
+    "mouse": false,
     "toggleSmoke": true,
     "paw": [
       5,
@@ -82,7 +82,7 @@
     ]
   },
   "mania": {
-    "4K": true,
+    "4K": false,
     "key4K": [
       9,
       81,
@@ -111,13 +111,11 @@
   },
   "wardrobe": {
     "hat": null,
-    "glasses": "glasses_thuglife",
+    "glasses": null,
     "face": [
-      "face_bandaid",
-      "face_mustache",
       "face_whiskers"
     ],
-    "neck": "neck_scarf",
+    "neck": null,
     "props": [
       "prop_coffee"
     ],
@@ -125,7 +123,93 @@
     "offset_y": 0.0,
     "scale": 0.94,
     "always_on_top": false,
-    "chroma_mode": 1
+    "chroma_mode": 1,
+    "custom_items": {
+      "angel-halo.png": {
+        "enabled": false,
+        "x": 386.0,
+        "y": 28.0,
+        "scale": 0.68,
+        "rotation_deg": 17.0
+      },
+      "angel-ribbon.png": {
+        "enabled": false,
+        "x": 318.0,
+        "y": 50.0,
+        "scale": 0.5,
+        "rotation_deg": 12.0
+      },
+      "conan-bowtie.png": {
+        "enabled": false,
+        "x": 300.0,
+        "y": 192.0,
+        "scale": 0.52,
+        "rotation_deg": 10.1
+      },
+      "conan-glasses.png": {
+        "enabled": false,
+        "x": 300.0,
+        "y": 150.0,
+        "scale": 0.72,
+        "rotation_deg": 17.1
+      },
+      "emperor-crown.png": {
+        "enabled": false,
+        "x": 382.0,
+        "y": 54.0,
+        "scale": 0.72,
+        "rotation_deg": 17.1
+      },
+      "fool-tophat.png": {
+        "enabled": true,
+        "x": 410.0,
+        "y": 50.0,
+        "scale": 0.27,
+        "rotation_deg": 25.0
+      },
+      "midnight-moon.png": {
+        "enabled": false,
+        "x": 182.0,
+        "y": 62.0,
+        "scale": 0.45,
+        "rotation_deg": -8.0
+      },
+      "mini-witch-hat.png": {
+        "enabled": false,
+        "x": 382.0,
+        "y": 54.0,
+        "scale": 0.72,
+        "rotation_deg": 17.1
+      },
+      "pixel-shades.png": {
+        "enabled": true,
+        "x": 290.0,
+        "y": 150.0,
+        "scale": 1.22,
+        "rotation_deg": 15.0
+      },
+      "retro-round-sunglasses.png": {
+        "enabled": false,
+        "x": 300.0,
+        "y": 150.0,
+        "scale": 0.72,
+        "rotation_deg": 17.1
+      },
+      "sakura-beret.png": {
+        "enabled": false,
+        "x": 382.0,
+        "y": 54.0,
+        "scale": 0.72,
+        "rotation_deg": 17.1
+      },
+      "strawberry-bow.png": {
+        "enabled": false,
+        "x": 318.0,
+        "y": 50.0,
+        "scale": 0.5,
+        "rotation_deg": 12.0
+      }
+    }
   },
   "noir_migrated": true,
   "noir_v2_pitch_black": true

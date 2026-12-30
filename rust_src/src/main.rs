@@ -68,7 +68,7 @@ struct BongoApp {
     sprites: HashMap<String, LoadedSprite>,
     thumbs: HashMap<String, LoadedSprite>,
     custom_files: Vec<String>,
-    loaded_mode_key: Option<(u8, bool, bool)>,
+    loaded_mode_key: Option<(u8, bool, bool, u8)>,
     catalog_thumbs_loaded: bool,
     watcher_mode: Arc<AtomicU8>,
     watcher_alive: Arc<AtomicBool>,
@@ -258,15 +258,52 @@ impl BongoApp {
         }
     }
 
+    fn resolve_skin_sprite(&self, rel: &str) -> String {
+        if self.cfg.wardrobe.character == 1 {
+            match rel {
+                "img/osu/mousebg.png" => return "img/characters/purple_cat/desk_mouse.png".to_string(),
+                "img/osu/tabletbg.png" => return "img/characters/purple_cat/desk_tablet.png".to_string(),
+                "img/taiko/bg.png" => return "img/characters/purple_cat/desk_taiko.png".to_string(),
+                "img/catch/bg.png" => return "img/characters/purple_cat/desk_catch.png".to_string(),
+                "img/mania/4K/bg.png" => return "img/characters/purple_cat/desk_mania4k.png".to_string(),
+                "img/mania/7K/bg.png" => return "img/characters/purple_cat/desk_mania7k.png".to_string(),
+                _ => {
+                    if let Some(rest) = rel.strip_prefix("img/") {
+                        if !rest.starts_with("accessories/")
+                            && !rest.starts_with("characters/")
+                            && !rest.starts_with("mania/4K/")
+                            && !rest.starts_with("mania/7K/")
+                            && rest != "osu/mouse.png"
+                            && rest != "osu/tablet.png"
+                            && rest != "osu/smoke.png"
+                        {
+                            let fname = rest.replace('/', "_");
+                            return format!("img/characters/purple_cat/paws/{}", fname);
+                        }
+                    }
+                }
+            }
+        }
+        rel.to_string()
+    }
+
+    fn is_bg_sprite(rel: &str) -> bool {
+        rel.ends_with("bg.png")
+    }
+
     /// Lazy, mode-scoped texture manager: loads ONLY the active game mode's sprites
     /// and currently equipped accessories (plus Wardrobe catalog thumbnails only when the drawer is opened).
     /// Also crops transparent margins before GPU upload, slashing RAM/VRAM by ~90%!
     fn sync_active_textures(&mut self, ctx: &egui::Context) {
-        let mode_key = (self.cfg.mode, self.cfg.osu.mouse, self.cfg.mania.is_4k);
+        let mode_key = (self.cfg.mode, self.cfg.osu.mouse, self.cfg.mania.is_4k, self.cfg.wardrobe.character);
         if self.loaded_mode_key != Some(mode_key) {
-            // Evict previous mode's core textures so unused modes take 0 MB in RAM/VRAM!
+            // Evict previous mode/character's core textures so unused skins take 0 MB in RAM/VRAM!
             self.sprites.retain(|k, _| k.starts_with("img/accessories/"));
             self.loaded_mode_key = Some(mode_key);
+
+            if self.cfg.wardrobe.character == 1 {
+                self.ensure_sprite_loaded(ctx, "img/characters/purple_cat/head.png", false);
+            }
 
             let needed: &[&str] = match self.cfg.mode {
                 2 => &[
@@ -350,7 +387,8 @@ impl BongoApp {
             };
 
             for &rel in needed {
-                self.ensure_sprite_loaded(ctx, rel, false);
+                let resolved = self.resolve_skin_sprite(rel);
+                self.ensure_sprite_loaded(ctx, &resolved, false);
             }
         }
 
@@ -516,6 +554,32 @@ impl BongoApp {
         Pos2::new(origin.x + x * scale, origin.y + y * scale)
     }
 
+    fn draw_purple_cat_head(&self, painter: &egui::Painter, origin: Pos2, scale: f32) {
+        if let Some(sp) = self.sprites.get("img/characters/purple_cat/head.png") {
+            // Positioned behind the white desk line with natural tilt so both eyes & halo sit cleanly beside the raised paw!
+            let center = Self::to_screen(origin, scale, 310.0, 128.0);
+            let target_w = 272.0 * scale;
+            let target_h = target_w / sp.aspect.max(0.2);
+            let half_w = target_w * 0.5;
+            let half_h = target_h * 0.5;
+            let rad = 10.1_f32.to_radians();
+            let (sin_a, cos_a) = rad.sin_cos();
+
+            let rot = |dx: f32, dy: f32| -> Pos2 {
+                Pos2::new(center.x + dx * cos_a - dy * sin_a, center.y + dx * sin_a + dy * cos_a)
+            };
+
+            let mut mesh = Mesh::with_texture(sp.tex.id());
+            mesh.vertices.push(egui::epaint::Vertex { pos: rot(-half_w, -half_h), uv: Pos2::new(0.0, 0.0), color: Color32::WHITE });
+            mesh.vertices.push(egui::epaint::Vertex { pos: rot(half_w, -half_h), uv: Pos2::new(1.0, 0.0), color: Color32::WHITE });
+            mesh.vertices.push(egui::epaint::Vertex { pos: rot(half_w, half_h), uv: Pos2::new(1.0, 1.0), color: Color32::WHITE });
+            mesh.vertices.push(egui::epaint::Vertex { pos: rot(-half_w, half_h), uv: Pos2::new(0.0, 1.0), color: Color32::WHITE });
+            mesh.add_triangle(0, 1, 2);
+            mesh.add_triangle(0, 2, 3);
+            painter.add(Shape::mesh(mesh));
+        }
+    }
+
     fn draw_sprite(
         &self,
         painter: &egui::Painter,
@@ -525,7 +589,11 @@ impl BongoApp {
         pos: [f32; 2],
         sprite_scale: f32,
     ) {
-        if let Some(sp) = self.sprites.get(rel) {
+        if self.cfg.wardrobe.character == 1 && Self::is_bg_sprite(rel) {
+            self.draw_purple_cat_head(painter, origin, scale);
+        }
+        let resolved = self.resolve_skin_sprite(rel);
+        if let Some(sp) = self.sprites.get(&resolved) {
             let eff_x = pos[0] + sp.logical_offset.x * sprite_scale;
             let eff_y = pos[1] + sp.logical_offset.y * sprite_scale;
             let min = Self::to_screen(origin, scale, eff_x, eff_y);
@@ -648,22 +716,28 @@ impl BongoApp {
             self.draw_sprite(painter, origin, scale, dev_rel, dev_pos, dev_scalar);
         }
 
-        let paw_col = {
+        let (paw_col, edge_col, outer_shadow) = if self.cfg.wardrobe.character == 1 {
+            // Matching white fur + dark plum outline for Purple Halo Cat
+            (
+                Color32::from_rgb(255, 255, 255),
+                Color32::from_rgb(45, 39, 58),
+                Color32::from_rgba_unmultiplied(45, 39, 58, 95),
+            )
+        } else {
             let p = &self.cfg.osu.paw;
-            Color32::from_rgba_unmultiplied(
+            let pc = Color32::from_rgba_unmultiplied(
                 p.first().copied().unwrap_or(5),
                 p.get(1).copied().unwrap_or(5),
                 p.get(2).copied().unwrap_or(7),
                 p.get(3).copied().unwrap_or(255),
-            )
+            );
+            let edge_r = self.cfg.osu.paw_edge.first().copied().unwrap_or(228);
+            let edge_g = self.cfg.osu.paw_edge.get(1).copied().unwrap_or(230);
+            let edge_b = self.cfg.osu.paw_edge.get(2).copied().unwrap_or(238);
+            let edge_a = self.cfg.osu.paw_edge.get(3).copied().unwrap_or(255);
+            let ec = Color32::from_rgba_unmultiplied(edge_r, edge_g, edge_b, edge_a);
+            (pc, ec, Color32::from_rgba_unmultiplied(8, 9, 13, 190))
         };
-        let edge_r = self.cfg.osu.paw_edge.first().copied().unwrap_or(228);
-        let edge_g = self.cfg.osu.paw_edge.get(1).copied().unwrap_or(230);
-        let edge_b = self.cfg.osu.paw_edge.get(2).copied().unwrap_or(238);
-        let edge_a = self.cfg.osu.paw_edge.get(3).copied().unwrap_or(255);
-        let edge_col = Color32::from_rgba_unmultiplied(edge_r, edge_g, edge_b, edge_a);
-        // Subtle dark outer halo so silver-white arm border also stays crisp over the white desk!
-        let outer_shadow = Color32::from_rgba_unmultiplied(8, 9, 13, 190);
 
         if pts.len() == 26 {
             // Outer dark contour pass for contrast against white desk
@@ -1233,6 +1307,18 @@ impl BongoApp {
                     }
                 });
 
+                // Instant 1-Click Character Switcher right under the tab bar!
+                ui.add_space(2.0);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Character:").size(11.5).color(tokens::TEXT_MUTED));
+                    let mut sw = false;
+                    sw |= ui.selectable_value(&mut self.cfg.wardrobe.character, 0, "Noir Cat").changed();
+                    sw |= ui.selectable_value(&mut self.cfg.wardrobe.character, 1, "Purple Halo Cat").changed();
+                    if sw {
+                        self.save_cfg();
+                    }
+                });
+
                 ui.separator();
 
                 egui::ScrollArea::vertical()
@@ -1651,6 +1737,13 @@ impl BongoApp {
 
     fn ui_display_tab(&mut self, ctx: &egui::Context, ui: &mut egui::Ui) {
         let mut changed = false;
+
+        ui.label(RichText::new("Character Skin (2K)").strong().size(12.5).color(tokens::TEXT_PRIMARY));
+        ui.horizontal_wrapped(|ui| {
+            changed |= ui.selectable_value(&mut self.cfg.wardrobe.character, 0, "Noir Black Cat").changed();
+            changed |= ui.selectable_value(&mut self.cfg.wardrobe.character, 1, "Purple Halo Cat").changed();
+        });
+        ui.separator();
 
         if ui.checkbox(&mut self.cfg.wardrobe.always_on_top, "Always on Top").changed() {
             changed = true;
